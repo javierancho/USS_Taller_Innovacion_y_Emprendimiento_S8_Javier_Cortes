@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedApp - Prototipo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .phone {
+            width: 360px;
+            height: 740px;
+            background: white;
+            border-radius: 35px;
+            border: 10px solid #1a1a2e;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .notch {
+            width: 180px; height: 30px;
+            background: #1a1a2e;
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            border-radius: 0 0 20px 20px;
+            z-index: 100;
+        }
+        .status-bar {
+            height: 44px;
+            background: #4A90E2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 50;
+        }
+        .screen {
+            flex: 1;
+            padding: 15px;
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+            background: #f8f9fa;
+        }
+        .screen.active { display: flex; }
+        .header {
+            text-align: center;
+            padding: 10px 0;
+            margin-bottom: 12px;
+        }
+        .logo { font-size: 24px; font-weight: bold; color: #2c3e50; }
+        .tagline { font-size: 13px; color: #7f8c8d; font-style: italic; }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid #4A90E2;
+        }
+        .card-title { font-size: 16px; font-weight: bold; color: #2c3e50; margin-bottom: 8px; }
+        .card-text { font-size: 14px; color: #555; line-height: 1.4; }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-primary { background: #4A90E2; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-warning { background: #f39c12; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-secondary { background: #95a5a6; color: white; }
+        .btn-row { display: flex; gap: 10px; }
+        .btn-row .btn { flex: 1; margin: 0; }
+        .med-img {
+            width: 80px; height: 80px;
+            background: #eef4fb;
+            border-radius: 50%;
+            margin: 10px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            border: 2px dashed #4A90E2;
+        }
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .form-label { font-size: 13px; font-weight: 600; color: #2c3e50; margin-bottom: 4px; display: block; }
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+        .status-ok { background: #d5f4e6; color: #27ae60; }
+        .status-pending { background: #fef5e7; color: #f39c12; }
+        .status-alert { background: #fadbd8; color: #e74c3c; }
+        .reminder-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .reminder-time { font-size: 36px; font-weight: bold; }
+        .reminder-msg { font-size: 15px; margin-top: 5px; }
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        .item:last-child { border-bottom: none; }
+        .step {
+            background: #4A90E2;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        .footer-note {
+            text-align: center;
+            font-size: 11px;
+            color: #999;
+            padding: 8px;
+            background: #f1f3f4;
+            border-top: 1px solid #e0e0e0;
+        }
+        .center { text-align: center; }
+        .mt-10 { margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="phone">
+        <div class="notch"></div>
+        <div class="status-bar"><span>📶 4G</span><span>MedApp</span><span>🔋 85%</span></div>
+
+        <!-- PANTALLA 1: INICIO -->
+        <div id="s1" class="screen active">
+            <div class="header">
+                <div class="logo">💊 MedApp</div>
+                <div class="tagline">Tecnología que cuida, personas que conectan</div>
+            </div>
+            <div class="card center">
+                <div style="font-size:50px;margin:10px 0">🏥</div>
+                <div class="card-title">Sistema de Acompañamiento</div>
+                <div class="card-text">Para la toma segura de medicamentos</div>
+            </div>
+            <button class="btn btn-primary" onclick="go('s2')">▶ Comenzar</button>
+            <div class="footer-note">Paso 1/8 • Inicio</div>
+        </div>
+
+        <!-- PANTALLA 2: REGISTRO USUARIO -->
+        <div id="s2" class="screen">
+            <div class="header"><div class="logo">👤 Registro</div></div>
+            <span class="step">Paso 2/8</span>
+            <div class="card">
+                <label class="form-label">Nombre</label>
+                <input class="form-input" value="María González">
+                <label class="form-label">Edad</label>
+                <input class="form-input" type="number" value="72">
+                <label class="form-label">Cuidador</label>
+                <input class="form-input" value="Carlos (Hijo) • +56 9 1234 5678">
+            </div>
+            <button class="btn btn-success" onclick="go('s3')">Continuar →</button>
+            <div class="footer-note">Datos del usuario</div>
+        </div>
+
+        <!-- PANTALLA 3: REGISTRO MEDICAMENTO -->
+        <div id="s3" class="screen">
+            <div class="header"><div class="logo">💊 Medicamento</div></div>
+            <span class="step">Paso 3/8</span>
+            <div class="card">
+                <input class="form-input" placeholder="Nombre" value="Aspirina 100 mg">
+                <input class="form-input" placeholder="Dosis" value="1 comprimido">
+                <input class="form-input" type="time" value="08:00">
+                <select class="form-input"><option>Diaria</option><option>Cada 12h</option></select>
+                <input class="form-input" placeholder="Indicaciones" value="Después del desayuno">
+                <div class="center" style="font-size:30px;margin:8px 0">📦 💊</div>
+                <div class="card-text center" style="font-size:12px">📷 Imágenes del envase y pastilla</div>
+            </div>
+            <button class="btn btn-success" onclick="go('s4')">💾 Guardar</button>
+            <div class="footer-note">Configuración del tratamiento</div>
+        </div>
+
+        <!-- PANTALLA 4: DASHBOARD -->
+        <div id="s4" class="screen">
+            <div class="header"><div class="logo">📋 Mis Medicamentos</div></div>
+            <span class="step">Paso 4/8</span>
+            <div class="card center">
+                <div class="card-title">Aspirina 100 mg</div>
+                <div style="font-size:24px;color:#4A90E2;font-weight:bold">⏰ 08:00 AM</div>
+                <div class="med-img">💊</div>
+                <div class="card-text">1 comprimido • Diaria • Después del desayuno</div>
+                <span class="status status-pending">Programado</span>
+            </div>
+            <button class="btn btn-primary" onclick="go('s5')">🔔 Probar Recordatorio</button>
+            <div class="footer-note">Panel principal</div>
+        </div>
+
+        <!-- PANTALLA 5: RECORDATORIO -->
+        <div id="s5" class="screen">
+            <div class="header"><div class="logo">⏰ Recordatorio</div></div>
+            <span class="step">Paso 5/8</span>
+            <div class="reminder-box">
+                <div class="reminder-time">08:00</div>
+                <div class="reminder-msg">Es momento de tomar tu medicamento</div>
+            </div>
+            <div class="card center">
+                <div class="card-title" style="color:#667eea">Aspirina 100 mg</div>
+                <div class="med-img" style="background:#f0f3ff;font-size:50px">💊📦</div>
+                <div style="font-size:18px;font-weight:bold">Tomar 1 comprimido</div>
+                <div class="card-text">🍳 Después del desayuno</div>
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-success" onclick="go('s6')">✅ Confirmar</button>
+                <button class="btn btn-warning" onclick="go('s7')">🆘 Ayuda</button>
+            </div>
+            <div class="footer-note">Pantalla principal de uso</div>
+        </div>
+
+        <!-- PANTALLA 6: CONFIRMACIÓN -->
+        <div id="s6" class="screen">
+            <div class="header"><div class="logo">✅ Confirmado</div></div>
+            <span class="step">Paso 6/8</span>
+            <div class="center" style="margin-top:20px">
+                <div style="font-size:70px">✅</div>
+                <div class="card">
+                    <div class="card-title" style="color:#27ae60">¡Toma Registrada!</div>
+                    <div class="item"><span>Medicamento:</span><strong>Aspirina 100 mg</strong></div>
+                    <div class="item"><span>Hora:</span><strong>08:05 AM</strong></div>
+                    <div class="item"><span>Estado:</span><span class="status status-ok">Tomado</span></div>
+                </div>
+                <button class="btn btn-primary mt-10" onclick="go('s8')">📊 Ver Resumen</button>
+            </div>
+            <div class="footer-note">Registro exitoso</div>
+        </div>
+
+        <!-- PANTALLA 7: ALERTA CUIDADOR -->
+        <div id="s7" class="screen">
+            <div class="header"><div class="logo">📱 Alerta</div></div>
+            <span class="step">Paso 7/8</span>
+            <div class="center" style="margin-top:15px">
+                <div style="font-size:60px">📲</div>
+                <div class="card" style="border-left-color:#e74c3c">
+                    <div class="card-title" style="color:#e74c3c">Alerta Enviada</div>
+                    <div class="item"><span>Usuario:</span><strong>María González</strong></div>
+                    <div class="item"><span>Medicamento:</span><strong>Aspirina 100 mg</strong></div>
+                    <div class="item"><span>Hora:</span><strong>08:00 AM</strong></div>
+                    <div class="item"><span>Estado:</span><span class="status status-alert">No Confirmado</span></div>
+                </div>
+                <div class="card" style="background:#e8f8f5;border-left-color:#27ae60">
+                    <div class="card-text center">✅ Notificación enviada a:<br><strong>Carlos • +56 9 1234 5678</strong></div>
+                </div>
+                <button class="btn btn-primary mt-10" onclick="go('s8')">Entendido</button>
+            </div>
+            <div class="footer-note">Sistema de seguridad</div>
+        </div>
+
+        <!-- PANTALLA 8: RESUMEN -->
+        <div id="s8" class="screen">
+            <div class="header"><div class="logo">📊 Resumen</div></div>
+            <span class="step">Paso 8/8</span>
+            <div class="center" style="margin-top:10px">
+                <div style="font-size:50px">🎉</div>
+                <div class="card" style="background:#e8f8f5">
+                    <div class="card-title" style="color:#27ae60">✓ Registro Completado</div>
+                    <div class="card-text">María González • 72 años<br>Cuidador: Carlos</div>
+                </div>
+                <div class="card">
+                    <div class="item"><span>Aspirina 100 mg</span><span class="status status-ok">Tomado</span></div>
+                    <div class="item"><span>Enalapril 5 mg</span><span class="status status-pending">Pendiente</span></div>
+                    <div class="item"><span>Vitamina D</span><span class="status status-ok">Tomado</span></div>
+                </div>
+                <div class="card" style="background:#fef5e7;border-left-color:#f39c12">
+                    <div class="card-text center"><strong>2 de 3 tomas completadas</strong><br>💡 El seguimiento permite detectar olvidos</div>
+                </div>
+                <button class="btn btn-secondary" onclick="go('s1')">🔄 Reiniciar Demo</button>
+            </div>
+            <div class="footer-note">Flujo completo demostrado</div>
+        </div>
+    </div>
+
+    <script>
+        function go(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+    </script>
+</body>
+</html>
